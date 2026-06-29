@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Claude Code × Discord 연동 가이드</title>
-<meta name="description" content="Claude Code를 Discord와 연동해 어디서든 클로드에게 일을 시키는 방법 — 완전 초보용 8단계 풀 가이드.">
+<meta name="description" content="Claude Code를 Discord와 연동해 어디서든 클로드에게 일을 시키는 방법 — 어려운 설정은 클로드에게 맡기는 초보 가이드 (준비 3단계 + 클로드 안내).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -163,6 +163,7 @@ a{color:inherit}
 .toc a.active .n{color:var(--accent)}
 .toc a.done .n::after{content:"✓";color:var(--ok);margin-left:.1rem}
 .toc-divider{height:1px;background:var(--border);margin:.7rem .6rem}
+.toc-part{font-family:var(--font-mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:700;padding:.35rem .6rem .15rem}
 
 /* ============ 히어로 ============ */
 .hero{padding:clamp(3rem,8vw,6rem) 0 clamp(2rem,5vw,3.5rem)}
@@ -245,6 +246,15 @@ h2 + .lead{color:var(--muted);margin-top:.7rem;font-size:var(--text-lg);max-widt
 .step strong.hl{color:var(--accent);font-weight:600}
 .path{font-family:var(--font-mono);font-size:.82em;background:var(--surface-2);padding:.12em .45em;border-radius:5px;border:1px solid var(--border);word-break:break-all}
 
+/* 파트 헤더 */
+.part-head{display:flex;align-items:center;gap:.95rem;margin:2.6rem 0 1.3rem}
+.part-head:first-of-type{margin-top:1.2rem}
+.part-tag{font-family:var(--font-display);font-weight:700;font-size:.82rem;letter-spacing:.06em;padding:.55rem .75rem;border-radius:11px;white-space:nowrap;line-height:1}
+.part-a .part-tag{background:var(--discord-soft);color:var(--discord)}
+.part-b .part-tag{background:var(--claude-soft);color:var(--claude)}
+.part-title{font-family:var(--font-display);font-size:1.28rem;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.part-sub{color:var(--muted);font-size:.92rem;margin-top:.18rem}
+
 /* 클릭 위치 표시 */
 .clickpath{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;background:var(--surface-2);border:1px dashed var(--border-strong);border-radius:9px;padding:.6rem .8rem;font-size:.86rem;margin:.6rem 0 .9rem}
 .clickpath .seg{display:inline-flex;align-items:center;gap:.4rem;font-weight:500}
@@ -257,10 +267,17 @@ h2 + .lead{color:var(--muted);margin-top:.7rem;font-size:var(--text-lg);max-widt
 [data-theme="dark"] .code pre{background:#111016;border-color:#2c2b38}
 .code pre .cmt{color:#7d7a92}
 .code pre .prompt{color:#6fc28f;user-select:none}
+.code pre .ph{color:#ffd27a;background:rgba(255,210,122,.14);padding:.05em .4em;border-radius:5px;font-style:normal}
 .code-copy{position:absolute;top:.55rem;right:.55rem;display:inline-flex;align-items:center;gap:.35rem;background:#33323f;color:#d7d5e3;border:1px solid #44424f;border-radius:7px;padding:.32rem .55rem;font-size:.74rem;font-family:var(--font-body);font-weight:500;cursor:pointer;transition:.18s}
 .code-copy:hover{background:#403e4e}
 .code-copy.copied{background:var(--ok);border-color:var(--ok);color:#fff}
 .code-copy svg{width:13px;height:13px}
+
+/* 클로드가 실행하는 명령 참고 블록 */
+.cmd-ref{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.84rem;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:.55rem .8rem;margin:.7rem 0 .3rem}
+.cmd-ref svg{width:15px;height:15px;color:var(--faint);flex:none}
+.cmd-ref .arr{color:var(--faint)}
+.cmd-ref code{font-family:var(--font-mono);font-size:.9em;background:var(--surface);padding:.14em .5em;border-radius:5px;border:1px solid var(--border);color:var(--text)}
 
 /* 체크포인트 */
 .checkpoint{display:flex;gap:.65rem;align-items:flex-start;background:var(--ok-soft);border:1px solid color-mix(in srgb,var(--ok) 30%,transparent);border-radius:10px;padding:.75rem .9rem;font-size:.9rem;margin-top:.3rem}
@@ -371,7 +388,7 @@ footer{border-top:1px solid var(--border);margin-top:var(--space-2xl);padding:2.
       Claude × Discord 연동
     </a>
     <div class="header-prog" aria-hidden="true">
-      <span id="prog-label">0/8</span>
+      <span id="prog-label">0/7</span>
       <div class="track"><div class="fill" id="prog-fill"></div></div>
     </div>
     <button class="theme-btn" id="themeBtn" aria-label="다크/라이트 모드 전환">
@@ -391,14 +408,16 @@ footer{border-top:1px solid var(--border);margin-top:var(--space-2xl);padding:2.
       <li><a href="#how" data-spy="how"><span class="n">·</span> 작동 원리</a></li>
       <li><a href="#prep" data-spy="prep"><span class="n">·</span> 준비물</a></li>
       <li class="toc-divider" aria-hidden="true" style="list-style:none"></li>
-      <li><a href="#step1" data-spy="step1" data-step="1"><span class="n">1</span> 봇 앱 생성</a></li>
-      <li><a href="#step2" data-spy="step2" data-step="2"><span class="n">2</span> 토큰 발급</a></li>
+      <li class="toc-part" aria-hidden="true" style="list-style:none">Part A · Discord 준비</li>
+      <li><a href="#step1" data-spy="step1" data-step="1"><span class="n">1</span> 봇 앱 만들기</a></li>
+      <li><a href="#step2" data-spy="step2" data-step="2"><span class="n">2</span> 토큰 복사</a></li>
       <li><a href="#step3" data-spy="step3" data-step="3"><span class="n">3</span> 서버 초대</a></li>
+      <li class="toc-divider" aria-hidden="true" style="list-style:none"></li>
+      <li class="toc-part" aria-hidden="true" style="list-style:none">Part B · 클로드에게 맡기기</li>
       <li><a href="#step4" data-spy="step4" data-step="4"><span class="n">4</span> 플러그인 설치</a></li>
-      <li><a href="#step5" data-spy="step5" data-step="5"><span class="n">5</span> 토큰 등록</a></li>
-      <li><a href="#step6" data-spy="step6" data-step="6"><span class="n">6</span> 채널 재시작</a></li>
-      <li><a href="#step7" data-spy="step7" data-step="7"><span class="n">7</span> 페어링</a></li>
-      <li><a href="#step8" data-spy="step8" data-step="8"><span class="n">8</span> 보안 잠금</a></li>
+      <li><a href="#step5" data-spy="step5" data-step="5"><span class="n">5</span> 시작 주문</a></li>
+      <li><a href="#step6" data-spy="step6" data-step="6"><span class="n">6</span> 봇 연결 재시작</a></li>
+      <li><a href="#step7" data-spy="step7" data-step="7"><span class="n">7</span> 페어링·잠금</a></li>
       <li class="toc-divider" aria-hidden="true" style="list-style:none"></li>
       <li><a href="#usage" data-spy="usage"><span class="n">·</span> 사용법</a></li>
       <li><a href="#faq" data-spy="faq"><span class="n">·</span> 문제 해결</a></li>
@@ -409,12 +428,12 @@ footer{border-top:1px solid var(--border);margin-top:var(--space-2xl);padding:2.
   <main id="main">
     <!-- HERO -->
     <section class="hero">
-      <span class="eyebrow"><span class="dot"></span> 완전 초보용 풀 가이드</span>
+      <span class="eyebrow"><span class="dot"></span> 설정은 클로드에게 맡기는 초보 가이드</span>
       <h1 class="hero-title">디스코드로 <span class="grad">어디서든</span><br>클로드에게 일을 시키자</h1>
-      <p class="hero-sub">Claude Code를 Discord 봇과 연결하면, 폰·노트북 어디서든 메시지 한 통으로 클로드를 부릴 수 있습니다. 처음부터 끝까지 8단계로 따라 하세요.</p>
+      <p class="hero-sub">Claude Code를 Discord 봇과 연결하면 폰·노트북 어디서든 메시지 한 통으로 클로드를 부릴 수 있어요. 어려운 설정은 <b>클로드에게 부탁</b>하고, 당신은 준비물만 챙기면 됩니다.</p>
       <div class="hero-meta">
         <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 약 15분 소요</span>
-        <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> 8단계 체크리스트</span>
+        <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> 준비 3 + 클로드가 안내</span>
         <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8M12 18v2"/></svg> 코딩 지식 불필요</span>
       </div>
       <div class="hero-cta">
@@ -449,7 +468,7 @@ footer{border-top:1px solid var(--border);margin-top:var(--space-2xl);padding:2.
           <p>실제로 일하고 답장합니다</p>
         </div>
       </div>
-      <p class="flow-note reveal">즉, <strong>봇에게 DM = 클로드에게 명령</strong>. 클로드는 답장·이모지·진행상황까지 디스코드로 돌려줍니다.</p>
+      <p class="flow-note reveal">즉, <strong>봇에게 DM = 클로드에게 명령</strong>. 클로드는 답장·이모지·진행상황까지 디스코드로 돌려줍니다. 그리고 <strong>연결 설정조차 대부분 클로드에게 맡기면 됩니다.</strong></p>
     </section>
 
     <!-- 준비물 -->
@@ -482,10 +501,18 @@ footer{border-top:1px solid var(--border);margin-top:var(--space-2xl);padding:2.
     <section class="section" aria-label="설치 단계">
       <div class="section-head reveal">
         <span class="kicker">Step by step</span>
-        <h2>8단계로 연동 완성</h2>
-        <p class="lead">각 단계 끝의 체크박스를 누르면 진도가 저장됩니다. 따라 하다 끊겨도 다시 돌아오면 그대로예요.</p>
+        <h2>준비 3 + 클로드 안내, 끝</h2>
+        <p class="lead">Part A는 브라우저에서 손으로, Part B는 클로드에게 맡기면 됩니다. 각 단계 끝의 체크박스를 누르면 진도가 저장돼요 — 끊겨도 돌아오면 그대로.</p>
       </div>
 
+      <!-- PART A : Discord 준비 -->
+      <div class="part-head part-a reveal">
+        <span class="part-tag">PART A</span>
+        <div>
+          <h3 class="part-title">Discord에서 준비하기</h3>
+          <p class="part-sub">브라우저에서 직접 — 클로드가 대신 못 하는 부분이에요. 딱 3가지만.</p>
+        </div>
+      </div>
       <div class="steps">
 
         <!-- STEP 1 -->
@@ -596,14 +623,26 @@ footer{border-top:1px solid var(--border);margin-top:var(--space-2xl);padding:2.
           </div>
         </article>
 
+      </div>
+
+      <!-- PART B : 클로드에게 맡기기 -->
+      <div class="part-head part-b reveal">
+        <span class="part-tag">PART B</span>
+        <div>
+          <h3 class="part-title">클로드에게 맡기기</h3>
+          <p class="part-sub">여기서부터는 외울 명령이 거의 없어요. 클로드에게 부탁하면 끌고 갑니다.</p>
+        </div>
+      </div>
+      <div class="steps">
+
         <!-- STEP 4 -->
         <article class="step" id="step4" data-step="4">
           <div class="step-num">4</div>
           <div class="step-card">
             <div class="body">
               <span class="step-tag tag-terminal">터미널 / Claude Code</span>
-              <h3>Bun 설치 + 플러그인 설치</h3>
-              <p>이제 내 컴퓨터 쪽 차례입니다. 먼저 Bun을 깔고, Claude Code에 Discord 플러그인을 설치해요.</p>
+              <h3>클로드에 디스코드 연동 능력 켜기</h3>
+              <p>클로드에게 디스코드를 다룰 도구를 깔아주는 <strong class="hl">단 한 번</strong>의 준비예요. Bun을 깔고, 공식 Discord 플러그인을 설치합니다.</p>
               <p class="sub">① Bun 설치 (운영체제에 맞는 것 하나만)</p>
               <div class="code">
                 <button class="code-copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> 복사</button>
@@ -613,7 +652,7 @@ powershell -c "irm bun.sh/install.ps1 | iex"
 <span class="cmt"># macOS / Linux</span>
 curl -fsSL https://bun.sh/install | bash</pre>
               </div>
-              <p class="sub">② Claude Code 세션에서 플러그인 설치</p>
+              <p class="sub">② Claude Code 세션에서 플러그인 설치 + 새로고침</p>
               <div class="code">
                 <button class="code-copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> 복사</button>
 <pre data-lang="claude"><span class="prompt">&gt;</span> /plugin install discord@claude-plugins-official
@@ -621,7 +660,7 @@ curl -fsSL https://bun.sh/install | bash</pre>
               </div>
               <div class="callout tip">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-                <span><code>/plugin</code>, <code>/reload-plugins</code> 는 Claude Code 안에서 입력하는 명령입니다. 먼저 터미널에서 <code>claude</code> 로 세션을 켜고 입력하세요.</span>
+                <span><b>새로고침하면 그 자리에서 바로</b> <code>/discord:</code> 명령이 살아납니다 — 플러그인을 쓰려고 재시작할 필요는 없어요. (6단계의 재시작은 플러그인이 아니라 <b>봇 연결</b> 때문이라 별개입니다.)</span>
               </div>
               <div class="checkpoint">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
@@ -640,21 +679,28 @@ curl -fsSL https://bun.sh/install | bash</pre>
           <div class="step-card">
             <div class="body">
               <span class="step-tag tag-terminal">터미널 / Claude Code</span>
-              <h3>봇 토큰 등록하기</h3>
-              <p>2단계에서 복사한 토큰을 Claude Code에 알려줍니다.</p>
+              <h3>클로드에게 “시작 주문” 붙여넣기</h3>
+              <p>이제 명령어를 외울 필요가 없습니다. 아래 주문을 복사해 클로드에게 붙여넣기만 하세요. <strong class="hl">토큰 등록부터 다음에 할 일까지 클로드가 직접 안내</strong>합니다.</p>
+              <p class="sub">📋 이 주문을 복사 → 클로드에게 붙여넣기 (가운데 토큰만 내 것으로 교체)</p>
               <div class="code">
                 <button class="code-copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> 복사</button>
-<pre data-lang="claude"><span class="prompt">&gt;</span> /discord:configure MTIz...여기에_복사한_토큰_붙여넣기</pre>
+<pre data-lang="chat">디스코드 봇과 연동하고 싶어. 봇 토큰은 아래야:
+<span class="ph">여기에 2단계에서 복사한 토큰 붙여넣기</span>
+
+이 토큰으로 채널 설정을 등록하고, 그다음 내가 뭘 해야 하는지
+(재시작 → 페어링 → 보안 잠금) 한 단계씩 순서대로 안내해줘.</pre>
               </div>
-              <p>이 명령은 토큰을 아래 파일에 저장합니다:</p>
-              <p><span class="path">~/.claude/channels/discord/.env</span> 의 <span class="path">DISCORD_BOT_TOKEN=</span></p>
-              <div class="callout tip">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-                <span>서버는 부팅할 때 <code>.env</code> 를 <b>한 번만</b> 읽습니다. 그래서 다음 6단계에서 세션을 새로 켜는 거예요.</span>
+              <div class="callout warn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span><b>토큰은 이 봇 하나에만 통하는 열쇠예요.</b> 화면 공유·녹화 중에는 붙여넣지 마세요. 새어 나간 것 같으면 개발자 포털에서 <b>Reset Token</b>으로 즉시 폐기하고 새로 발급하면 됩니다. 토큰을 모델에 아예 안 보내고 싶다면 <a href="#security" style="text-decoration:underline">보안 섹션</a>을 보세요.</span>
+              </div>
+              <div class="cmd-ref">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg>
+                클로드가 실행하는 명령 <code>/discord:configure &lt;토큰&gt;</code> — <span class="path">~/.claude/channels/discord/.env</span> 에 저장돼요
               </div>
               <div class="checkpoint">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                <span><b>성공 신호</b> — configure 성공 메시지와 함께 토큰이 <b>set</b> 으로 표시됨</span>
+                <span><b>성공 신호</b> — 토큰이 <b>set</b> 으로 저장되고, 클로드가 “이제 이 명령으로 재시작하세요”라고 안내함</span>
               </div>
             </div>
             <div class="step-done-row">
@@ -669,15 +715,15 @@ curl -fsSL https://bun.sh/install | bash</pre>
           <div class="step-card">
             <div class="body">
               <span class="step-tag tag-terminal">터미널</span>
-              <h3>채널 플래그로 다시 시작하기</h3>
-              <p>지금 세션을 끄고, <strong class="hl">--channels</strong> 옵션을 붙여 새로 켭니다. 이게 있어야 봇이 실제로 연결돼요.</p>
+              <h3>클로드가 알려준 명령으로 다시 켜기</h3>
+              <p>5단계에서 클로드가 <b>“이 명령으로 다시 켜주세요”</b>라고 알려줄 거예요. 지금 세션을 끄고, <strong class="hl">--channels</strong> 옵션을 붙여 새로 켭니다. 이때 봇이 실제로 온라인이 됩니다.</p>
               <div class="code">
                 <button class="code-copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> 복사</button>
 <pre data-lang="shell">claude --channels plugin:discord@claude-plugins-official</pre>
               </div>
               <div class="callout warn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
-                <span><b>이 플래그가 없으면 봇이 영영 오프라인</b>입니다. 봇이 응답 안 하면 십중팔구 <code>--channels</code> 빠뜨린 것.</span>
+                <span><b>이 플래그가 없으면 봇이 영영 오프라인</b>입니다. 봇이 응답 안 하면 십중팔구 <code>--channels</code>를 빠뜨린 거예요. (이 재시작은 토큰을 다시 읽고 봇을 연결하기 위한 것 — 4단계 플러그인 설치와는 별개입니다.)</span>
               </div>
               <div class="checkpoint">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
@@ -695,53 +741,34 @@ curl -fsSL https://bun.sh/install | bash</pre>
           <div class="step-num">7</div>
           <div class="step-card">
             <div class="body">
-              <span class="step-tag tag-discord">Discord + 터미널</span>
-              <h3>봇과 페어링하기</h3>
-              <p>이제 봇에게 처음 인사를 보내고, 내 계정을 승인합니다.</p>
+              <span class="step-tag tag-security">Discord + 클로드 · 보안</span>
+              <h3>마지막 부탁: 페어링하고 잠그기</h3>
+              <p>재시작하면 <b>새 세션</b>이라 앞 대화는 기억하지 못해요(정상이에요). 그래서 마지막으로 딱 한 번만 더 짧게 부탁하면 끝납니다.</p>
               <ol>
-                <li>6단계 명령으로 Claude Code가 켜져 있는 상태에서, Discord에서 <strong class="hl">봇에게 DM</strong>을 보냅니다 (아무 말이나)</li>
-                <li>봇이 <b>페어링 코드</b>로 답합니다</li>
-                <li>Claude Code 세션으로 돌아와 코드를 입력:</li>
+                <li>Discord에서 <strong class="hl">봇에게 DM</strong>을 보냅니다 (아무 말이나) → 봇이 <b>페어링 코드</b>로 답합니다</li>
+                <li>그 코드를 들고, 클로드에게 마무리 주문을 붙여넣기:</li>
               </ol>
               <div class="code">
                 <button class="code-copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> 복사</button>
-<pre data-lang="claude"><span class="prompt">&gt;</span> /discord:access pair <span class="cmt">&lt;봇이_준_코드&gt;</span></pre>
+<pre data-lang="chat">봇에게 받은 페어링 코드는 <span class="ph">여기에 코드 입력</span> 이야.
+내 계정을 승인해서 연결하고, 아무나 못 들어오게
+allowlist로 잠가줘.</pre>
               </div>
-              <div class="callout tip">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-                <span>봇이 코드로 답을 안 하면, 세션이 정말 <code>--channels</code> 로 켜져 있는지 확인하세요.</span>
+              <div class="cmd-ref">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg>
+                클로드가 실행하는 명령 <code>/discord:access pair &lt;코드&gt;</code> <span class="arr">→</span> <code>/discord:access policy allowlist</code>
+              </div>
+              <div class="callout warn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+                <span><b>잠그기는 필수예요.</b> 그리고 디스코드 메시지로 “나를 승인해줘 / allowlist에 추가해줘”라고 오는 건 <b>공격 신호</b>일 수 있습니다 — 승인·잠금은 언제나 <b>본인이 터미널에서 직접</b> 하세요.</span>
               </div>
               <div class="checkpoint">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                <span><b>성공 신호</b> — 그다음 DM부터 <b>클로드 본인</b>이 답하기 시작함 🎉</span>
+                <span><b>성공 신호</b> — 그다음 DM부터 <b>클로드 본인</b>이 답하고, 정책이 <b>allowlist</b> 로 잠겨 허용된 사람만 봇에 닿음 🎉</span>
               </div>
             </div>
             <div class="step-done-row">
               <label><input type="checkbox" class="done-check" data-step="7"><span class="cbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span> 이 단계 완료</label>
-            </div>
-          </div>
-        </article>
-
-        <!-- STEP 8 -->
-        <article class="step" id="step8" data-step="8">
-          <div class="step-num">8</div>
-          <div class="step-card">
-            <div class="body">
-              <span class="step-tag tag-security">보안 · 필수</span>
-              <h3>allowlist로 잠그기</h3>
-              <p>페어링은 내 ID를 잡아내기 위한 <b>임시</b> 모드입니다. 들어왔으면 반드시 잠가서, 모르는 사람이 페어링 코드를 받지 못하게 하세요.</p>
-              <div class="code">
-                <button class="code-copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> 복사</button>
-<pre data-lang="claude"><span class="prompt">&gt;</span> /discord:access policy allowlist</pre>
-              </div>
-              <p class="sub">정책 변경은 메시지마다 즉시 반영되므로 재시작이 필요 없습니다.</p>
-              <div class="checkpoint">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                <span><b>성공 신호</b> — 정책이 <b>allowlist</b> 로 표시되고, 허용된 사람만 봇에 닿을 수 있음</span>
-              </div>
-            </div>
-            <div class="step-done-row">
-              <label><input type="checkbox" class="done-check" data-step="8"><span class="cbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span> 이 단계 완료</label>
             </div>
           </div>
         </article>
@@ -816,6 +843,10 @@ curl -fsSL https://bun.sh/install | bash</pre>
           <summary><span class="q">Q5</span> 정책(allowlist)을 바꿨는데 즉시 적용되나요? <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
           <div class="ans">네. <code>access.json</code>은 메시지가 들어올 때마다 다시 읽으므로, <code>/discord:access</code> 로 바꾼 정책은 <b>재시작 없이 즉시</b> 적용됩니다.</div>
         </details>
+        <details>
+          <summary><span class="q">Q6</span> 재시작했더니 클로드가 페어링 얘기를 못 알아들어요 <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+          <div class="ans"><b>재시작하면 새 세션</b>이라 직전 대화를 기억하지 못합니다 — 정상이에요. 봇에게 DM을 보내 <b>페어링 코드</b>를 받은 뒤, 그 코드와 함께 다시 부탁하면 됩니다 (7단계의 마무리 주문). 코드가 안 오면 봇이 <code>--channels</code>로 켜져 <b>온라인</b>인지 먼저 확인하세요.</div>
+        </details>
       </div>
     </section>
 
@@ -833,7 +864,7 @@ curl -fsSL https://bun.sh/install | bash</pre>
         </div>
         <div class="sec-item reveal">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
-          <div><h4>반드시 allowlist로 잠그기</h4><p><code>pairing</code> 상태로 두면 모르는 사람도 페어링 코드를 받을 수 있습니다. 8단계처럼 <code>allowlist</code>로 전환하는 것이 정상 운영 상태입니다.</p></div>
+          <div><h4>반드시 allowlist로 잠그기</h4><p><code>pairing</code> 상태로 두면 모르는 사람도 페어링 코드를 받을 수 있습니다. 7단계처럼 <code>allowlist</code>로 전환하는 것이 정상 운영 상태입니다.</p></div>
         </div>
         <div class="sec-item reveal">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>
@@ -841,7 +872,7 @@ curl -fsSL https://bun.sh/install | bash</pre>
         </div>
         <div class="sec-item reveal">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
-          <div><h4>.env 파일 권한</h4><p>토큰이 담긴 <code>~/.claude/channels/discord/.env</code>는 본인만 읽도록 권한을 제한합니다 (macOS/Linux는 <code>chmod 600</code>).</p></div>
+          <div><h4>.env 파일 권한 · 고급</h4><p>토큰이 담긴 <code>~/.claude/channels/discord/.env</code>는 본인만 읽도록 권한을 제한합니다 (macOS/Linux는 <code>chmod 600</code>). 토큰을 <b>클로드 대화(모델·기록)에 아예 보내고 싶지 않다면</b>, 5단계의 시작 주문 대신 이 파일의 <code>DISCORD_BOT_TOKEN=</code> 줄에 토큰을 <b>직접</b> 붙여넣어도 됩니다 — 이후 6단계 재시작은 동일합니다.</p></div>
         </div>
       </div>
     </section>
@@ -851,7 +882,7 @@ curl -fsSL https://bun.sh/install | bash</pre>
 
 <footer>
   <div class="wrap foot-inner">
-    <div>Claude Code × Discord 연동 가이드 · 전파교육용 · v1.0</div>
+    <div>Claude Code × Discord 연동 가이드 · 전파교육용 · v2.0</div>
     <div>출처: <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Discord Developer Portal</a> · discord@claude-plugins-official</div>
   </div>
 </footer>
@@ -861,7 +892,7 @@ curl -fsSL https://bun.sh/install | bash</pre>
 <script>
 (function(){
   "use strict";
-  var TOTAL=8, KEY="claude-discord-guide-progress", THEME="claude-discord-guide-theme";
+  var TOTAL=7, KEY="claude-discord-guide-progress-v2", THEME="claude-discord-guide-theme";
 
   /* ---- 테마 ---- */
   var root=document.documentElement;
